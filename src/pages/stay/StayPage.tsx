@@ -12,7 +12,7 @@ import { Badge, Button, cx, inputCls, type Tone } from '../../ui/kit'
 
 type View = 'home' | 'free' | 'food' | 'wifi' | 'requests' | 'bill' | 'issue' | 'call'
 
-const STATUS: Record<Order['status'], [string, Tone]> = { new: ['Received', 'warn'], on_the_way: ['On the way', 'lantern'], delivered: ['Delivered', 'ok'] }
+const STATUS: Record<Order['status'], [string, Tone]> = { new: ['Received', 'warn'], on_the_way: ['On the way', 'lantern'], delivered: ['Delivered', 'ok'], cancelled: ['Cancelled', 'neutral'] }
 
 const ago = (ms: number) => {
   const m = Math.max(0, Math.round(ms / 60000))
@@ -69,7 +69,7 @@ export function StayPage() {
   const cartLines = Object.entries(cart).filter(([, q]) => q > 0)
   const cartCount = cartLines.reduce((t, [, q]) => t + q, 0)
   const cartTotal = cartLines.reduce((t, [id, q]) => t + (menu.find((m) => m.id === id)?.price ?? 0) * q, 0)
-  const open = orders.filter((o) => o.status !== 'delivered').length
+  const open = orders.filter((o) => (o.status === 'new' || o.status === 'on_the_way')).length
 
   const flash = (msg: string) => {
     setToast(msg)

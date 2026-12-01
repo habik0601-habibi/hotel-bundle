@@ -2,7 +2,7 @@
 
 import { AlertTriangle, Volume2, VolumeX } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { advanceOrder, assignOrder, resolveIssue } from '../../domain/stay'
+import { advanceOrder, assignOrder, cancelOrder, resolveIssue } from '../../domain/stay'
 import type { Department, Order } from '../../domain/types'
 import { act, useHotel, useNow } from '../../state/hotel'
 import { Button, cx } from '../../ui/kit'
@@ -158,9 +158,14 @@ export function StaffBoard() {
                       )}
                     </div>
                     {c.next && (
-                      <Button size="sm" className="mt-2 w-full" variant={c.status === 'new' ? 'lantern' : 'primary'} onClick={() => act((d) => advanceOrder(d, o.id, Date.now()))}>
+                      <Button size="sm" className="mt-2 w-full" variant={c.status === 'new' ? 'lantern' : 'primary'} onClick={() => act((d) => advanceOrder(d, o.id, Date.now(), o.status))}>
                         {c.next}
                       </Button>
+                    )}
+                    {c.next && (
+                      <button className="mt-1 w-full text-xs text-muted underline hover:text-bad" onClick={() => act((d) => cancelOrder(d, o.id, Date.now()))}>
+                        Cancel order
+                      </button>
                     )}
                   </li>
                 )

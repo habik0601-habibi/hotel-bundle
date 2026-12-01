@@ -18,8 +18,9 @@ export function buildInvoiceLines(s: HotelState, bookingId: string): { lines: Qu
     for (const l of o.lines) if (l.price > 0) lines.push({ label: `Room service — ${l.name} × ${l.qty}`, amount: l.price * l.qty })
   }
   const subtotal = lines.reduce((t, l) => t + l.amount, 0)
-  const tax = Math.round(subtotal * s.settings.taxRate)
-  return { lines: [...lines, { label: taxLabel(s.settings.taxRate), amount: tax }], subtotal, tax, total: subtotal + tax }
+  const rate = b.quote.taxRate ?? s.settings.taxRate
+  const tax = Math.round(subtotal * rate)
+  return { lines: [...lines, { label: taxLabel(rate), amount: tax }], subtotal, tax, total: subtotal + tax }
 }
 
 /** Orders that would change the bill if they were still delivered later. */
@@ -29,7 +30,7 @@ export function checkOut(s: HotelState, bookingId: string, now: number): { ok: t
   const b = s.bookings.find((x) => x.id === bookingId)
   if (!b) return { ok: false, reason: 'not-found' }
   if (b.status !== 'checked_in') return { ok: false, reason: 'wrong-status' }
-  const open = s.orders.filter((o) => o.bookingId === b.id && o.status !== 'delivered')
+  const open = s.orders.filter((o) => o.bookingId === b.id && (o.status === 'new' || o.status === 'on_the_way'))
   if (open.some(isPaidOrder)) return { ok: false, reason: 'open-orders' }
   // Free items and service calls still open are simply closed.
   for (const o of open) {

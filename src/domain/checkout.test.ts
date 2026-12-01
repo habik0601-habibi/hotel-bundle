@@ -3,7 +3,7 @@ import { buildSeed } from '../data/seed'
 import { confirmBooking, holdBooking } from './bookings'
 import { amountDue, buildInvoiceLines, checkOut, completeHousekeeping, normalisePkPhone, payInvoice, submitFeedback, whatsappLink } from './checkout'
 import { addDays, todayKey } from './dates'
-import { advanceOrder, checkIn, placeOrder } from './stay'
+import { advanceOrder, cancelOrder, checkIn, placeOrder } from './stay'
 import type { HotelState } from './types'
 
 const NOW = new Date(2026, 11, 10, 11, 0).getTime()
@@ -164,5 +164,23 @@ describe('prepaid stays are not billed twice', () => {
     if (!r.ok) throw new Error(r.reason)
     expect(r.invoice).toMatchObject({ total: 36192, prepaid: 0, paidAt: null })
     expect(amountDue(r.invoice)).toBe(36192)
+  })
+})
+
+describe('tax at the booked rate', () => {
+  it('invoice keeps the tax rate the guest booked at', () => {
+    const { s, b } = stay()
+    s.settings.taxRate = 0.2
+    const inv = buildInvoiceLines(s, b.id)!
+    expect(inv).toMatchObject({ subtotal: 31200, tax: 4992, total: 36192 })
+    expect(inv.lines.at(-1)!.label).toBe('Sales tax (PRA) 16%')
+  })
+
+  it('cancelled orders are not billed and do not block check-out', () => {
+    const { s, b, token } = stay()
+    const karahi = open(s, token, 'karahi')
+    cancelOrder(s, karahi.id, NOW)
+    expect(buildInvoiceLines(s, b.id)!.total).toBe(36192)
+    expect(checkOut(s, b.id, NOW).ok).toBe(true)
   })
 })

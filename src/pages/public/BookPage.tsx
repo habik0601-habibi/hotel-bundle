@@ -101,10 +101,10 @@ export function BookPage() {
       confirmed.current = true
       navigate(`/booking/${r.booking.code}?new=1`)
     } else if (r.reason === 'expired') setError('expired')
-    else setError('Something changed with this booking. Please start again.')
+    else setError('gone')
   }
 
-  const showExpired = expired || error === 'expired'
+  const showExpired = expired || error === 'expired' || error === 'gone' || (!!booking && booking.status === 'cancelled')
   const shown = booking?.quote ?? (quote?.ok ? quote.quote : null)
 
   return (
@@ -184,8 +184,10 @@ export function BookPage() {
 
           {showExpired && (
             <div className="rounded-3xl bg-bad/10 p-6">
-              <h2 className="text-2xl font-semibold text-bad">Your 10-minute hold ran out</h2>
-              <p className="mt-1 text-slate">The room was released so other guests can book it. Your choices are saved.</p>
+              <h2 className="text-2xl font-semibold text-bad">{expired || error === 'expired' ? 'Your 10-minute hold ran out' : 'This hold was cancelled'}</h2>
+              <p className="mt-1 text-slate">
+                {expired || error === 'expired' ? 'The room was released so other guests can book it.' : 'The hotel released this room before payment finished.'} Your choices are saved.
+              </p>
               <Link to={`/rooms/${type.id}#dates`} className="mt-4 inline-block rounded-full bg-pine px-5 py-2.5 font-semibold text-snow">
                 Check availability again
               </Link>

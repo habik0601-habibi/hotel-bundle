@@ -4,7 +4,7 @@ import { cancelBooking } from '../../domain/bookings'
 import { formatDate } from '../../domain/dates'
 import { formatPKR } from '../../domain/pricing'
 import type { Booking, BookingSource, BookingStatus } from '../../domain/types'
-import { act, useHotel } from '../../state/hotel'
+import { act, useHotel, useNow } from '../../state/hotel'
 import { Badge, Button, cx, inputCls, Modal, type Tone } from '../../ui/kit'
 import { PriceBreakdown } from '../../ui/PriceBreakdown'
 import { SOURCE_COLOR, SOURCE_LABEL } from './charts'
@@ -17,7 +17,11 @@ const STATUS: Record<BookingStatus, [string, Tone]> = {
   cancelled: ['Cancelled', 'bad'],
 }
 
+const label = (b: Booking, now: number): [string, Tone] =>
+  b.status === 'held' && (b.holdExpiresAt ?? 0) <= now ? ['Hold expired (unpaid)', 'neutral'] : STATUS[b.status]
+
 export function BookingsTab() {
+  const now = useNow(30_000)
   const bookings = useHotel((s) => s.bookings)
   const types = useHotel((s) => s.roomTypes)
   const [status, setStatus] = useState<BookingStatus | 'all'>('all')
@@ -92,7 +96,7 @@ export function BookingsTab() {
                   </span>
                 </td>
                 <td className="px-4 py-2.5">
-                  <Badge tone={STATUS[b.status][1]}>{STATUS[b.status][0]}</Badge>
+                  <Badge tone={label(b, now)[1]}>{label(b, now)[0]}</Badge>
                 </td>
                 <td className={cx('tabular px-4 py-2.5 text-right', b.status === 'cancelled' && 'text-muted line-through')}>{formatPKR(b.quote.total)}</td>
               </tr>
@@ -110,9 +114,9 @@ export function BookingsTab() {
               {types.find((t) => t.id === live.typeId)?.name}, {formatDate(live.checkIn)} to {formatDate(live.checkOut)}, {live.guest.guests} guest
               {live.guest.guests > 1 ? 's' : ''}. {live.guest.phone}.
             </div>
-            <Badge tone={STATUS[live.status][1]}>{STATUS[live.status][0]}</Badge>
+            <Badge tone={label(live, now)[1]}>{label(live, now)[0]}</Badge>
             <PriceBreakdown lines={live.quote.lines} total={live.quote.total} />
-            {(live.status === 'confirmed' || live.status === 'held') &&
+            {(live.status === 'confirmed' || (live.status === 'held' && (live.holdExpiresAt ?? 0) > now)) &&
               (confirm ? (
                 <Button variant="danger" onClick={() => act((d) => cancelBooking(d, live.id)).then(() => setConfirm(false))}>
                   Yes, cancel this booking

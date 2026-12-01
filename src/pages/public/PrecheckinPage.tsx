@@ -5,7 +5,7 @@ import { downscaleImage, getImage, imagesPersist, putImage } from '../../core/bl
 import { findBooking } from '../../domain/bookings'
 import { formatDate } from '../../domain/dates'
 import { submitPrecheckin } from '../../domain/stay'
-import { act, useHotel } from '../../state/hotel'
+import { act, hotel, useHotel } from '../../state/hotel'
 import { QrCode } from '../../ui/chrome'
 import { Button, Card, cx, Field, inputCls } from '../../ui/kit'
 import { bookingQrValue } from './BookingPage'
@@ -38,17 +38,24 @@ export function PrecheckinPage() {
     void imagesPersist().then(setPersist)
   }, [])
 
-  // Prefill when editing an earlier submission.
+  // Prefill once per booking / once when editing starts, so writes from
+  // other tabs never wipe what the guest is typing.
+  const bookingId = b?.id
   useEffect(() => {
+    const cur = bookingId ? hotel.get().bookings.find((x) => x.id === bookingId) : undefined
+    if (!cur) return
+    setCoGuests((c) => (c.length ? c : Array.from({ length: Math.max(0, cur.guest.guests - 1) }, (_, i) => cur.precheckin?.coGuests[i] ?? '')))
+  }, [bookingId])
+  useEffect(() => {
+    const b = bookingId ? hotel.get().bookings.find((x) => x.id === bookingId) : undefined
     if (!b) return
-    setCoGuests((c) => (c.length ? c : Array.from({ length: Math.max(0, b.guest.guests - 1) }, (_, i) => b.precheckin?.coGuests[i] ?? '')))
     if (b.precheckin && editing) {
       setKind(b.precheckin.idKind)
       setIdNumber(b.precheckin.idNumber)
       setArrival(b.precheckin.arrivalTime)
       if (b.precheckin.idImageKey) void getImage(b.precheckin.idImageKey).then((img) => img && setPhoto(img))
     }
-  }, [b, editing])
+  }, [bookingId, editing])
 
   useEffect(() => {
     if (!photo) return setPreview(null)

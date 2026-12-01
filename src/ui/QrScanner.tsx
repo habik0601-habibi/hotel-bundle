@@ -36,7 +36,10 @@ export function QrScanner({ onResult }: { onResult: (s: Scan) => void }) {
     ;(async () => {
       try {
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
-        if (!alive || !video.current) return
+        if (!alive || !video.current) {
+          stream.getTracks().forEach((t) => t.stop())
+          return
+        }
         video.current.srcObject = stream
         await video.current.play()
         const tick = () => {

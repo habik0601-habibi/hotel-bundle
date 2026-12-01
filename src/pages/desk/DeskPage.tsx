@@ -33,7 +33,7 @@ export function DeskPage() {
   const now = useNow(30_000)
   const today = todayKey(now)
   const [tab, setTab] = useState<Tab>('arrivals')
-  const [open, setOpen] = useState<{ bookingId?: string; room?: string } | null>(null)
+  const [open, setOpen] = useState<{ bookingId?: string; checkin?: boolean } | null>(null)
   const [scanOpen, setScanOpen] = useState(false)
   const [q, setQ] = useState('')
   const [notFound, setNotFound] = useState<string | null>(null)
@@ -60,7 +60,7 @@ export function DeskPage() {
     const s = hotel.get()
     if (r.kind === 'booking') {
       const b = findBooking(s, r.code)
-      if (b) setOpen({ bookingId: b.id })
+      if (b) setOpen({ bookingId: b.id, checkin: b.status === 'confirmed' })
       else setNotFound(`No booking ${r.code}.`)
     } else {
       const at = roomByToken(s, r.token)
@@ -89,7 +89,7 @@ export function DeskPage() {
             <div className="absolute inset-x-0 top-full z-20 mt-1 space-y-1 rounded-2xl bg-mist-2 p-2 shadow-xl">
               {search.length === 0 && <div className="p-3 text-sm text-muted">No matches.</div>}
               {search.map((b) => (
-                <Row key={b.id} b={b} onOpen={() => (setOpen({ bookingId: b.id }), setQ(''))} right={<Badge>{b.status.replace('_', ' ')}</Badge>} />
+                <Row key={b.id} b={b} onOpen={() => (setOpen({ bookingId: b.id, checkin: b.status === 'confirmed' }), setQ(''))} right={<Badge>{b.status.replace('_', ' ')}</Badge>} />
               ))}
             </div>
           )}
@@ -113,7 +113,7 @@ export function DeskPage() {
             <Row
               key={b.id}
               b={b}
-              onOpen={() => setOpen({ bookingId: b.id })}
+              onOpen={() => setOpen({ bookingId: b.id, checkin: true })}
               right={
                 b.precheckin ? (
                   <Badge tone="ok"><BadgeCheck size={14} /> Pre-checked-in</Badge>
@@ -149,9 +149,11 @@ export function DeskPage() {
       <Modal open={scanOpen} onClose={() => setScanOpen(false)} title="Scan a booking QR">
         <QrScanner onResult={onScan} />
       </Modal>
-      <Modal open={!!open} onClose={() => setOpen(null)} title={openBooking?.status === 'checked_in' ? `Room ${openBooking.roomNumber}` : openBooking?.status === 'checked_out' ? 'Invoice' : 'Check in'} wide>
+      <Modal open={!!open} onClose={() => setOpen(null)} title={open?.checkin ? (openBooking?.status === 'checked_in' ? `Checked in to room ${openBooking.roomNumber}` : 'Check in') : openBooking?.status === 'checked_in' ? `Room ${openBooking.roomNumber}` : openBooking?.status === 'checked_out' ? 'Invoice' : 'Check in'} wide>
         {openBooking &&
-          (openBooking.status === 'checked_in' || (openBooking.status === 'checked_out' && openBooking.invoiceId) ? (
+          (open?.checkin && (openBooking.status === 'confirmed' || openBooking.status === 'checked_in') ? (
+            <CheckInPanel booking={openBooking} />
+          ) : openBooking.status === 'checked_in' || (openBooking.status === 'checked_out' && openBooking.invoiceId) ? (
             <CheckOutPanel booking={openBooking} />
           ) : openBooking.status === 'confirmed' ? (
             <CheckInPanel booking={openBooking} />

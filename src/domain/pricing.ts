@@ -52,5 +52,5 @@ export function quoteStay(
   const tax = Math.round(subtotal * s.settings.taxRate)
   lines.push({ label: taxLabel(s.settings.taxRate), amount: tax })
 
-  return { ok: true, quote: { nights, roomTotal, addOnsTotal, discount, subtotal, tax, total: subtotal + tax, lines } }
+  return { ok: true, quote: { nights, roomTotal, addOnsTotal, discount, subtotal, tax, total: subtotal + tax, lines, taxRate: s.settings.taxRate } }
 }

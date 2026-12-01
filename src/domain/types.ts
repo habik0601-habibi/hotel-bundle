@@ -73,6 +73,8 @@ export interface Quote {
   tax: number
   total: number
   lines: QuoteLine[]
+  /** Tax rate in force when the guest booked; the final invoice uses it too. */
+  taxRate: number
 }
 
 export interface Booking {
@@ -109,7 +111,7 @@ export interface MenuItem {
   stockId?: string
 }
 
-export type OrderStatus = 'new' | 'on_the_way' | 'delivered'
+export type OrderStatus = 'new' | 'on_the_way' | 'delivered' | 'cancelled'
 
 export interface OrderLine {
   itemId: string

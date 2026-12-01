@@ -26,7 +26,7 @@ export function overview(s: HotelState, today: DateKey): Overview {
     departuresToday: s.bookings.filter((b) => b.checkOut === today && (b.status === 'checked_in' || (b.status === 'checked_out' && b.checkedOutAt && dayOf(b.checkedOutAt) === today))).length,
     incomeToday: s.invoices.filter((i) => i.paidAt && dayOf(i.paidAt) === today).reduce((t, i) => t + i.total, 0),
     occupancyPct: totalRooms ? Math.round((occupied / totalRooms) * 100) : 0,
-    openOrders: s.orders.filter((o) => o.status !== 'delivered').length,
+    openOrders: s.orders.filter((o) => (o.status === 'new' || o.status === 'on_the_way')).length,
     openIssues: s.issues.filter((i) => !i.resolvedAt).length,
   }
 }

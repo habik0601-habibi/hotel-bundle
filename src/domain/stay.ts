@@ -125,16 +125,42 @@ export function placeOrder(
   return { ok: true, orders }
 }
 
-const NEXT: Record<Order['status'], Order['status'] | null> = { new: 'on_the_way', on_the_way: 'delivered', delivered: null }
+const NEXT: Record<Order['status'], Order['status'] | null> = { new: 'on_the_way', on_the_way: 'delivered', delivered: null, cancelled: null }
 
-export function advanceOrder(s: HotelState, orderId: string, now: number): { ok: true; order: Order } | Fail<'not-found' | 'already-delivered'> {
+/**
+ * Move an order one step on. Pass `from` (the status the staff member saw) so
+ * two people clicking at once can't skip a step.
+ */
+export function advanceOrder(
+  s: HotelState,
+  orderId: string,
+  now: number,
+  from?: Order['status'],
+): { ok: true; order: Order } | Fail<'not-found' | 'already-delivered' | 'cancelled' | 'moved-on'> {
   const o = s.orders.find((x) => x.id === orderId)
   if (!o) return { ok: false, reason: 'not-found' }
+  if (o.status === 'cancelled') return { ok: false, reason: 'cancelled' }
+  if (from && o.status !== from) return { ok: false, reason: 'moved-on' }
   const next = NEXT[o.status]
   if (!next) return { ok: false, reason: 'already-delivered' }
   o.status = next
   o.updatedAt = now
   return { ok: true, order: o }
+}
+
+/** Cancel an order that hasn't been delivered: stock goes back, nothing is billed. */
+export function cancelOrder(s: HotelState, orderId: string, now: number): { ok: true } | Fail<'not-found' | 'not-open'> {
+  const o = s.orders.find((x) => x.id === orderId)
+  if (!o) return { ok: false, reason: 'not-found' }
+  if (o.status !== 'new' && o.status !== 'on_the_way') return { ok: false, reason: 'not-open' }
+  for (const l of o.lines) {
+    const stockId = s.menu.find((m) => m.id === l.itemId)?.stockId
+    const st = stockId && s.stock.find((x) => x.id === stockId)
+    if (st) st.qty += l.qty
+  }
+  o.status = 'cancelled'
+  o.updatedAt = now
+  return { ok: true }
 }
 
 export function assignOrder(s: HotelState, orderId: string, staffId: string | null): { ok: true } | Fail<'not-found'> {

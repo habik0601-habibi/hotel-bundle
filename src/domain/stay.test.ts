@@ -5,6 +5,7 @@ import { buildSeed } from '../data/seed'
 import { addDays, todayKey } from './dates'
 import {
   advanceOrder,
+  cancelOrder,
   checkIn,
   createWalkIn,
   deskCheckIn,
@@ -188,5 +189,29 @@ describe('desk check-in is all-or-nothing', () => {
     const ok = deskCheckIn(s, b.id, NOW, undefined, '35202-1111111-1')
     expect(ok.ok).toBe(true)
     expect(b.precheckin?.idNumber).toBe('35202-1111111-1')
+  })
+})
+
+describe('order safety', () => {
+  it('two staff clicking Start at once only moves the order one step', () => {
+    const s = buildSeed(NOW)
+    const r = placeOrder(s, tokenOf(s, '101'), [{ itemId: 'chai', qty: 1 }], '', NOW)
+    if (!r.ok) throw new Error(r.reason)
+    const id = r.orders[0].id
+    expect(advanceOrder(s, id, NOW, 'new').ok).toBe(true)
+    expect(advanceOrder(s, id, NOW, 'new')).toEqual({ ok: false, reason: 'moved-on' })
+    expect(s.orders.find((o) => o.id === id)!.status).toBe('on_the_way')
+  })
+
+  it('cancelling an order returns stock, keeps it off the bill and unblocks check-out', () => {
+    const s = buildSeed(NOW)
+    const water = s.stock.find((x) => x.id === 'water')!.qty
+    const r = placeOrder(s, tokenOf(s, '101'), [{ itemId: 'water', qty: 2 }, { itemId: 'karahi', qty: 1 }], '', NOW)
+    if (!r.ok) throw new Error(r.reason)
+    for (const o of r.orders) expect(cancelOrder(s, o.id, NOW)).toEqual({ ok: true })
+    expect(s.stock.find((x) => x.id === 'water')!.qty).toBe(water)
+    expect(r.orders.every((o) => s.orders.find((x) => x.id === o.id)!.status === 'cancelled')).toBe(true)
+    expect(advanceOrder(s, r.orders[0].id, NOW)).toEqual({ ok: false, reason: 'cancelled' })
+    expect(cancelOrder(s, r.orders[0].id, NOW)).toEqual({ ok: false, reason: 'not-open' })
   })
 })

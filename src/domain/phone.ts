@@ -5,7 +5,8 @@
 export function normalisePkPhone(raw: string): string | null {
   const digits = raw.replace(/\D/g, '')
   let local: string
-  if (digits.startsWith('92') && digits.length === 12) local = digits.slice(2)
+  if (digits.startsWith('0092') && digits.length === 14) local = digits.slice(4)
+  else if (digits.startsWith('92') && digits.length === 12) local = digits.slice(2)
   else if (digits.startsWith('0') && digits.length === 11) local = digits.slice(1)
   else if (digits.length === 10) local = digits
   else return null
