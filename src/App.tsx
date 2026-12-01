@@ -11,6 +11,7 @@ import { BookingPage } from './pages/public/BookingPage'
 import { MyBookingPage } from './pages/public/MyBookingPage'
 import { ToursPage } from './pages/public/ToursPage'
 import { PrecheckinPage } from './pages/public/PrecheckinPage'
+import { DeskPage } from './pages/desk/DeskPage'
 
 function Placeholder({ name }: { name: string }) {
   const wifi = useHotel((s) => s.settings.wifiName)
@@ -53,7 +54,7 @@ export function App() {
         <Route path="/checkin/:code" element={<Shell><PrecheckinPage /></Shell>} />
         <Route path="/feedback/:code" element={<Shell><Placeholder name="Feedback" /></Shell>} />
         <Route path="/stay/:token" element={<Placeholder name="Stay" />} />
-        <Route path="/desk" element={staff('reception', 'Reception', <Placeholder name="Desk" />)} />
+        <Route path="/desk" element={staff('reception', 'Reception', <DeskPage />)} />
         <Route path="/staff" element={staff('staff', 'Staff board', <Placeholder name="Staff" />)} />
         <Route path="/owner/*" element={staff('owner', 'Owner dashboard', <Placeholder name="Owner" />)} />
         <Route path="*" element={<Shell><Placeholder name="Page not found" /></Shell>} />

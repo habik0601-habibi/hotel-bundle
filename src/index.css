@@ -82,3 +82,17 @@ canvas {
     display: block !important;
   }
 }
+
+@media print {
+  body.print-one * {
+    visibility: hidden;
+  }
+  body.print-one .print-area,
+  body.print-one .print-area * {
+    visibility: visible;
+  }
+  body.print-one .print-area {
+    position: absolute;
+    inset: 0 auto auto 0;
+  }
+}
