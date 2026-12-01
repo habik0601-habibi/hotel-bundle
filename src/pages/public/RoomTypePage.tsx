@@ -9,14 +9,14 @@ import { useHotel, useNow } from '../../state/hotel'
 import { useBookingDraft } from '../../state/session'
 import { Calendar } from '../../ui/Calendar'
 import { Button, Card, Stepper } from '../../ui/kit'
-import { Mountains } from '../../ui/Mountains'
+import { LazyTour } from '../../tour/LazyTour'
+import type { SceneId } from '../../tour/scenes'
 import { PriceBreakdown } from '../../ui/PriceBreakdown'
 import { OfferCompare } from './OfferCompare'
 import { PackageBuilder } from './PackageBuilder'
 
-/** Replaced by the 3D tour in Task 8. */
-function RoomTourSlot(_: { typeId: RoomTypeId; onBook: () => void }) {
-  return <Mountains className="h-[340px] w-full sm:h-[460px]" />
+function RoomTourSlot({ typeId, onBook }: { typeId: RoomTypeId; onBook: () => void }) {
+  return <LazyTour sceneId={typeId as SceneId} onBook={onBook} />
 }
 
 export function RoomTypePage() {
