@@ -15,6 +15,7 @@ import { DeskPage } from './pages/desk/DeskPage'
 import { StayPage } from './pages/stay/StayPage'
 import { StaffBoard } from './pages/staff/StaffBoard'
 import { FeedbackPage } from './pages/public/FeedbackPage'
+import { OwnerLayout } from './pages/owner/OwnerLayout'
 
 function Placeholder({ name }: { name: string }) {
   const wifi = useHotel((s) => s.settings.wifiName)
@@ -59,7 +60,7 @@ export function App() {
         <Route path="/stay/:token" element={<StayPage />} />
         <Route path="/desk" element={staff('reception', 'Reception', <DeskPage />)} />
         <Route path="/staff" element={staff('staff', 'Staff board', <StaffBoard />)} />
-        <Route path="/owner/*" element={staff('owner', 'Owner dashboard', <Placeholder name="Owner" />)} />
+        <Route path="/owner/*" element={staff('owner', 'Owner dashboard', <OwnerLayout />)} />
         <Route path="*" element={<Shell><Placeholder name="Page not found" /></Shell>} />
       </Routes>
     </Suspense>

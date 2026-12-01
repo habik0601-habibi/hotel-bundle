@@ -58,7 +58,7 @@ export function Stat({ label, value, hint, tone }: { label: string; value: React
   return (
     <div className={cx('rounded-2xl border border-line p-4', tone === 'lantern' ? 'bg-lantern/15' : 'bg-snow')}>
       <div className="text-sm text-muted">{label}</div>
-      <div className="tabular mt-1 font-display text-3xl font-semibold text-slate">{value}</div>
+      <div className="tabular mt-1 font-display text-[clamp(1.35rem,2.1vw,1.9rem)] leading-tight font-semibold whitespace-nowrap text-slate">{value}</div>
       {hint && <div className="mt-1 text-xs text-muted">{hint}</div>}
     </div>
   )
