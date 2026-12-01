@@ -1,3 +1,57 @@
-export function App() {
-  return <div className="p-8">Aurora Heights Hotel</div>
+import { Suspense, useEffect, type ReactNode } from 'react'
+import { Route, Routes, useLocation } from 'react-router'
+import { PinGate } from './ui/chrome'
+import { Shell } from './pages/Shell'
+import { StaffShell } from './pages/StaffShell'
+import { useHotel } from './state/hotel'
+
+function Placeholder({ name }: { name: string }) {
+  const wifi = useHotel((s) => s.settings.wifiName)
+  return (
+    <div className="mx-auto max-w-6xl px-6 py-16">
+      <h1 className="text-4xl font-semibold">{name}</h1>
+      <p className="mt-2 text-muted" data-testid="wifi">
+        WiFi: {wifi}
+      </p>
+    </div>
+  )
 }
+
+function ScrollToHash() {
+  const { pathname, hash } = useLocation()
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth' })
+    else window.scrollTo(0, 0)
+  }, [pathname, hash])
+  return null
+}
+
+const staff = (role: 'reception' | 'staff' | 'owner', title: string, el: ReactNode) => (
+  <PinGate role={role}>
+    <StaffShell title={title}>{el}</StaffShell>
+  </PinGate>
+)
+
+export function App() {
+  return (
+    <Suspense fallback={null}>
+      <ScrollToHash />
+      <Routes>
+        <Route path="/" element={<Shell overlay><Placeholder name="Home" /></Shell>} />
+        <Route path="/rooms/:typeId" element={<Shell><Placeholder name="Room" /></Shell>} />
+        <Route path="/tours/:sceneId?" element={<Shell><Placeholder name="Tours" /></Shell>} />
+        <Route path="/book" element={<Shell><Placeholder name="Book" /></Shell>} />
+        <Route path="/booking/:code" element={<Shell><Placeholder name="Booking" /></Shell>} />
+        <Route path="/my-booking" element={<Shell><Placeholder name="My booking" /></Shell>} />
+        <Route path="/checkin/:code" element={<Shell><Placeholder name="Online check-in" /></Shell>} />
+        <Route path="/feedback/:code" element={<Shell><Placeholder name="Feedback" /></Shell>} />
+        <Route path="/stay/:token" element={<Placeholder name="Stay" />} />
+        <Route path="/desk" element={staff('reception', 'Reception', <Placeholder name="Desk" />)} />
+        <Route path="/staff" element={staff('staff', 'Staff board', <Placeholder name="Staff" />)} />
+        <Route path="/owner/*" element={staff('owner', 'Owner dashboard', <Placeholder name="Owner" />)} />
+        <Route path="*" element={<Shell><Placeholder name="Page not found" /></Shell>} />
+      </Routes>
+    </Suspense>
+  )
+}
+
