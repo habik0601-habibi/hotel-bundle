@@ -38,14 +38,18 @@ export function checkOut(s: HotelState, bookingId: string, now: number): { ok: t
   }
 
   const totals = buildInvoiceLines(s, b.id)!
+  // Card / wallet bookings were paid online: credit that so the stay isn't billed twice.
+  const prepaid = b.payment && b.payment !== 'pay-at-hotel' ? Math.min(b.quote.total, totals.total) : 0
+  const settled = prepaid >= totals.total
   const invoice: Invoice = {
     id: makeId('inv'),
     number: `INV-${String(s.settings.invoiceSeq).padStart(4, '0')}`,
     bookingId: b.id,
     ...totals,
+    prepaid,
     issuedAt: now,
-    paidWith: null,
-    paidAt: null,
+    paidWith: settled ? b.payment : null,
+    paidAt: settled ? now : null,
   }
   s.settings.invoiceSeq++
   s.invoices.push(invoice)
@@ -62,6 +66,9 @@ export function checkOut(s: HotelState, bookingId: string, now: number): { ok: t
   b.invoiceId = invoice.id
   return { ok: true, invoice }
 }
+
+/** What the guest still has to pay at the desk. */
+export const amountDue = (inv: Invoice) => Math.max(0, inv.total - (inv.prepaid ?? 0))
 
 export function payInvoice(s: HotelState, invoiceId: string, method: PaymentMethod, now: number): { ok: true } | Fail<'not-found' | 'already-paid'> {
   const inv = s.invoices.find((i) => i.id === invoiceId)
@@ -105,7 +112,7 @@ export function whatsappLink(phone: string, inv: Invoice, s: HotelState, origin:
     `Tax invoice ${inv.number}`,
     b ? `Guest: ${b.guest.name}` : null,
     b ? `Stay: ${formatDate(b.checkIn)} to ${formatDate(b.checkOut)}${b.roomNumber ? `, room ${b.roomNumber}` : ''}` : null,
-    `Total: ${formatPKR(inv.total)}${inv.paidWith ? ` (paid by ${inv.paidWith})` : ''}`,
+    `Total: ${formatPKR(inv.total)}${inv.prepaid ? `, paid at booking ${formatPKR(inv.prepaid)}` : ''}${inv.paidWith ? ` (paid by ${inv.paidWith})` : ''}`,
     '',
     'Thank you for staying with us!',
     b ? `Tell us about your stay: ${origin}/feedback/${b.code}` : null,

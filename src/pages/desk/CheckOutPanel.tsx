@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { deleteImage } from '../../core/blobs'
 import { buildInvoiceLines, checkOut } from '../../domain/checkout'
 import { formatDate } from '../../domain/dates'
+import { formatPKR } from '../../domain/pricing'
 import type { Booking } from '../../domain/types'
 import { act, useHotel } from '../../state/hotel'
 import { Button } from '../../ui/kit'
@@ -16,6 +17,8 @@ export function CheckOutPanel({ booking }: { booking: Booking }) {
   const [deleteId, setDeleteId] = useState(true)
   const [showQr, setShowQr] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const prepaid = booking.payment && booking.payment !== 'pay-at-hotel' && preview ? Math.min(booking.quote.total, preview.total) : 0
 
   if (booking.status === 'checked_out' && booking.invoiceId) return <InvoiceView invoiceId={booking.invoiceId} />
   if (booking.status !== 'checked_in' || !preview) return null
@@ -44,6 +47,12 @@ export function CheckOutPanel({ booking }: { booking: Booking }) {
         </div>
       </div>
       <PriceBreakdown lines={preview.lines} total={preview.total} className="rounded-2xl bg-snow p-4" />
+      {prepaid > 0 && (
+        <div className="flex justify-between rounded-2xl bg-ok/10 px-4 py-3 text-sm">
+          <span>Paid at booking, so the guest pays {formatPKR(Math.max(0, preview.total - prepaid))} now</span>
+          <span className="tabular font-semibold text-ok">-{formatPKR(prepaid)}</span>
+        </div>
+      )}
       {openPaid.length > 0 && (
         <div className="flex gap-2 rounded-xl bg-warn/10 p-3 text-sm text-warn">
           <AlertTriangle size={18} className="shrink-0" />

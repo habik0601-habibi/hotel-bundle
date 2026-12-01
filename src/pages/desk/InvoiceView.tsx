@@ -1,6 +1,6 @@
 import { CheckCircle2, MessageCircle, Printer } from 'lucide-react'
 import { formatDate } from '../../domain/dates'
-import { normalisePkPhone, payInvoice, whatsappLink } from '../../domain/checkout'
+import { amountDue, normalisePkPhone, payInvoice, whatsappLink } from '../../domain/checkout'
 import { formatPKR } from '../../domain/pricing'
 import type { PaymentMethod } from '../../domain/types'
 import { act, hotel, useHotel } from '../../state/hotel'
@@ -55,9 +55,21 @@ export function InvoiceView({ invoiceId }: { invoiceId: string }) {
           <span className="font-semibold">Total</span>
           <span className="tabular font-display text-3xl font-semibold">{formatPKR(inv.total)}</span>
         </div>
+        {inv.prepaid > 0 && (
+          <div className="mt-2 space-y-1 text-sm">
+            <div className="flex justify-between">
+              <span className="text-muted">Paid at booking ({LABEL[b.payment ?? 'card']})</span>
+              <span className="tabular text-ok">-{formatPKR(inv.prepaid)}</span>
+            </div>
+            <div className="flex justify-between font-semibold">
+              <span>Amount due at check-out</span>
+              <span className="tabular">{formatPKR(amountDue(inv))}</span>
+            </div>
+          </div>
+        )}
         {inv.paidAt && (
           <div className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-ok">
-            <CheckCircle2 size={16} /> Paid by {LABEL[inv.paidWith ?? 'cash']}
+            <CheckCircle2 size={16} /> {amountDue(inv) === 0 && inv.prepaid > 0 ? `Fully paid at booking (${LABEL[inv.paidWith ?? 'card']})` : `Paid by ${LABEL[inv.paidWith ?? 'cash']}`}
           </div>
         )}
       </div>
@@ -65,7 +77,7 @@ export function InvoiceView({ invoiceId }: { invoiceId: string }) {
       <div className="no-print mt-4 space-y-3">
         {!inv.paidAt && (
           <div>
-            <div className="mb-2 text-sm font-semibold">Take payment</div>
+            <div className="mb-2 text-sm font-semibold">Take payment of {formatPKR(amountDue(inv))}</div>
             <div className="flex flex-wrap gap-2">
               {METHODS.map(([m, label]) => (
                 <Button key={m} variant="ghost" onClick={() => act((d) => payInvoice(d, inv.id, m, Date.now()))}>

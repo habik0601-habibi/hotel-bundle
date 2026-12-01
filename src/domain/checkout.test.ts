@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { buildSeed } from '../data/seed'
 import { confirmBooking, holdBooking } from './bookings'
-import { buildInvoiceLines, checkOut, completeHousekeeping, normalisePkPhone, payInvoice, submitFeedback, whatsappLink } from './checkout'
+import { amountDue, buildInvoiceLines, checkOut, completeHousekeeping, normalisePkPhone, payInvoice, submitFeedback, whatsappLink } from './checkout'
 import { addDays, todayKey } from './dates'
 import { advanceOrder, checkIn, placeOrder } from './stay'
 import type { HotelState } from './types'
@@ -92,6 +92,7 @@ describe('check-out', () => {
 
   it('pay once', () => {
     const { s, b } = stay()
+    b.payment = 'pay-at-hotel'
     const r = checkOut(s, b.id, NOW)
     if (!r.ok) throw new Error(r.reason)
     expect(payInvoice(s, r.invoice.id, 'jazzcash', NOW)).toEqual({ ok: true })
@@ -135,5 +136,33 @@ describe('whatsapp', () => {
     expect(text).toContain('Rs 38,280')
     expect(text).toContain(`https://demo.test/feedback/${b.code}`)
     expect(whatsappLink('12345', r.invoice, s, 'https://demo.test')).toBeNull()
+  })
+})
+
+describe('prepaid stays are not billed twice', () => {
+  it('prepaid stay is credited at check-out', () => {
+    const { s, b, deliver } = stay()
+    deliver('karahi')
+    const r = checkOut(s, b.id, NOW)
+    if (!r.ok) throw new Error(r.reason)
+    expect(r.invoice).toMatchObject({ total: 38280, prepaid: 36192, paidAt: null })
+    expect(amountDue(r.invoice)).toBe(2088)
+  })
+
+  it('nothing extra means the invoice is already settled', () => {
+    const { s, b } = stay()
+    const r = checkOut(s, b.id, NOW)
+    if (!r.ok) throw new Error(r.reason)
+    expect(r.invoice).toMatchObject({ total: 36192, prepaid: 36192, paidWith: 'card', paidAt: NOW })
+    expect(amountDue(r.invoice)).toBe(0)
+  })
+
+  it('pay at hotel owes the whole stay', () => {
+    const { s, b } = stay()
+    b.payment = 'pay-at-hotel'
+    const r = checkOut(s, b.id, NOW)
+    if (!r.ok) throw new Error(r.reason)
+    expect(r.invoice).toMatchObject({ total: 36192, prepaid: 0, paidAt: null })
+    expect(amountDue(r.invoice)).toBe(36192)
   })
 })

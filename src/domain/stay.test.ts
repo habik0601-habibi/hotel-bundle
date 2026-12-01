@@ -7,6 +7,8 @@ import {
   advanceOrder,
   checkIn,
   createWalkIn,
+  deskCheckIn,
+  walkInAndCheckIn,
   placeOrder,
   reportIssue,
   resolveIssue,
@@ -144,5 +146,47 @@ describe('issues', () => {
     expect(r.issue).toMatchObject({ roomNumber: '101', resolvedAt: null })
     expect(resolveIssue(s, r.issue.id, NOW + 5)).toEqual({ ok: true })
     expect(s.issues.find((i) => i.id === r.issue.id)!.resolvedAt).toBe(NOW + 5)
+  })
+})
+
+describe('desk check-in is all-or-nothing', () => {
+  it('walk-in with no clean room saves nothing', () => {
+    const s = buildSeed(NOW)
+    for (const r of s.rooms) if (r.typeId === 'standard' && r.status === 'vacant') r.status = 'cleaning'
+    const before = s.bookings.length
+    const r = walkInAndCheckIn(
+      s,
+      { typeId: 'standard', checkIn: TODAY, checkOut: addDays(TODAY, 1), addOnIds: [], guest: { name: 'Walk In', phone: '03001234567', guests: 1 }, source: 'desk' },
+      'cash',
+      NOW,
+    )
+    expect(r).toEqual({ ok: false, reason: 'no-clean-room' })
+    expect(s.bookings.length).toBe(before)
+  })
+
+  it('walk-in books and checks in when a room is clean', () => {
+    const s = buildSeed(NOW)
+    const r = walkInAndCheckIn(
+      s,
+      { typeId: 'standard', checkIn: TODAY, checkOut: addDays(TODAY, 1), addOnIds: [], guest: { name: 'Walk In', phone: '03001234567', guests: 1 }, source: 'desk' },
+      'cash',
+      NOW,
+    )
+    if (!r.ok) throw new Error(r.reason)
+    expect(r.room.status).toBe('occupied')
+    expect(s.bookings.find((b) => b.id === r.room.bookingId)!.status).toBe('checked_in')
+  })
+
+  it('desk check-in records the ID only if check-in succeeds', () => {
+    const s = buildSeed(NOW)
+    const b = arrival(s, 'suite')
+    s.rooms.find((r) => r.number === '304')!.status = 'cleaning'
+    expect(deskCheckIn(s, b.id, NOW, undefined, '35202-1111111-1')).toEqual({ ok: false, reason: 'no-clean-room' })
+    expect(b.precheckin).toBeNull()
+    expect(deskCheckIn(s, arrival(s, 'standard').id, NOW, undefined, '  ')).toEqual({ ok: false, reason: 'missing-id' })
+    s.rooms.find((r) => r.number === '304')!.status = 'vacant'
+    const ok = deskCheckIn(s, b.id, NOW, undefined, '35202-1111111-1')
+    expect(ok.ok).toBe(true)
+    expect(b.precheckin?.idNumber).toBe('35202-1111111-1')
   })
 })

@@ -257,6 +257,7 @@ export function buildSeed(now: number): HotelState {
         number: `INV-${String(s.settings.invoiceSeq++).padStart(4, '0')}`,
         bookingId: b.id,
         ...inv,
+        prepaid: 0,
         issuedAt: b.checkedOutAt,
         paidWith: b.payment ?? 'cash',
         paidAt: b.checkedOutAt,

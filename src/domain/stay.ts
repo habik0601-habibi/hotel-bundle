@@ -159,3 +159,35 @@ export function resolveIssue(s: HotelState, issueId: string, now: number): { ok:
   i.resolvedAt = now
   return { ok: true }
 }
+
+/**
+ * Walk-in at the desk: book, confirm and check in as one step. Checks for a
+ * clean room first, so a failure leaves no half-made booking behind.
+ */
+export function walkInAndCheckIn(s: HotelState, i: HoldInput, payment: PaymentMethod, now: number): { ok: true; room: Room } | Fail<HoldFail | 'no-clean-room'> {
+  if (!suggestRoom(s, i.typeId)) return { ok: false, reason: 'no-clean-room' }
+  const w = createWalkIn(s, i, payment, now)
+  if (!w.ok) return w
+  const c = checkIn(s, w.booking.id, now)
+  if (!c.ok) throw new Error(`walk-in check-in failed: ${c.reason}`)
+  return c
+}
+
+/**
+ * Reception check-in. For a guest who did not check in online, the ID number
+ * typed at the desk is saved only if the check-in itself succeeds.
+ */
+export function deskCheckIn(
+  s: HotelState,
+  bookingId: string,
+  now: number,
+  roomNumber?: string,
+  idNumber?: string,
+): ReturnType<typeof checkIn> | Fail<'missing-id'> {
+  const b = s.bookings.find((x) => x.id === bookingId)
+  const needsId = !!b && !b.precheckin
+  if (needsId && !idNumber?.trim()) return { ok: false, reason: 'missing-id' }
+  const r = checkIn(s, bookingId, now, roomNumber)
+  if (r.ok && needsId) b!.precheckin = { idKind: 'cnic', idNumber: idNumber!.trim(), coGuests: [], arrivalTime: 'At desk', idImageKey: null, at: now }
+  return r
+}

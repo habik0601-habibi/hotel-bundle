@@ -3,7 +3,7 @@ import { leftForRange } from '../../domain/availability'
 import { addDays, todayKey } from '../../domain/dates'
 import { normalisePkPhone } from '../../domain/phone'
 import { quoteStay } from '../../domain/pricing'
-import { checkIn, createWalkIn } from '../../domain/stay'
+import { walkInAndCheckIn } from '../../domain/stay'
 import type { PaymentMethod, RoomTypeId } from '../../domain/types'
 import { act, useHotel, useNow } from '../../state/hotel'
 import { Button, cx, Field, inputCls, Stepper } from '../../ui/kit'
@@ -48,11 +48,9 @@ export function WalkInForm() {
 
   const submit = async () => {
     setError(null)
-    const r = await act((d) => {
-      const w = createWalkIn(d, { typeId, checkIn: today, checkOut, addOnIds: [], guest: { name: name.trim(), phone, guests }, source: 'desk', promo: promo || undefined }, pay, Date.now())
-      if (!w.ok) return w
-      return checkIn(d, w.booking.id, Date.now())
-    })
+    const r = await act((d) =>
+      walkInAndCheckIn(d, { typeId, checkIn: today, checkOut, addOnIds: [], guest: { name: name.trim(), phone, guests }, source: 'desk', promo: promo || undefined }, pay, Date.now()),
+    )
     if (r.ok) setDone(r.room.number)
     else setError({ 'sold-out': 'Sold out for those nights.', 'bad-promo': 'That promo code is not valid.', 'too-many-guests': 'Too many guests for this room.', 'no-clean-room': 'No clean room of this type. Mark one clean first.' }[r.reason as string] ?? r.reason)
   }

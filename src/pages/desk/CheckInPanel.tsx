@@ -2,7 +2,7 @@ import { BadgeCheck, IdCard } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { getImage } from '../../core/blobs'
 import { formatDate } from '../../domain/dates'
-import { checkIn, submitPrecheckin, suggestRoom } from '../../domain/stay'
+import { deskCheckIn, suggestRoom } from '../../domain/stay'
 import type { Booking } from '../../domain/types'
 import { act, useHotel } from '../../state/hotel'
 import { Badge, Button, Field, inputCls } from '../../ui/kit'
@@ -43,13 +43,7 @@ export function CheckInPanel({ booking }: { booking: Booking }) {
   const go = async () => {
     setBusy(true)
     setError(null)
-    const r = await act((d) => {
-      if (!pre) {
-        const p = submitPrecheckin(d, booking.id, { idKind: 'cnic', idNumber, coGuests: [], arrivalTime: 'Now', idImageKey: null }, Date.now())
-        if (!p.ok) return p
-      }
-      return checkIn(d, booking.id, Date.now(), chosen || undefined)
-    })
+    const r = await act((d) => deskCheckIn(d, booking.id, Date.now(), chosen || undefined, pre ? undefined : idNumber))
     setBusy(false)
     if (!r.ok) setError(r.reason === 'missing-id' ? 'Enter the guest’s CNIC or passport number.' : (REASONS[r.reason] ?? r.reason))
   }

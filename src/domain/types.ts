@@ -162,6 +162,8 @@ export interface Invoice {
   subtotal: number
   tax: number
   total: number
+  /** Already paid when the guest booked (card / wallet), credited on this invoice. */
+  prepaid: number
   issuedAt: number
   paidWith: PaymentMethod | null
   paidAt: number | null
