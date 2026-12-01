@@ -85,7 +85,7 @@ export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boo
       aria-checked={on}
       aria-label={label}
       onClick={() => onChange(!on)}
-      className={cx('relative h-7 w-12 shrink-0 rounded-full transition-colors', on ? 'bg-pine' : 'bg-slate/20')}
+      className={cx("relative h-7 w-12 shrink-0 rounded-full transition-colors before:absolute before:-inset-2 before:content-['']", on ? 'bg-pine' : 'bg-slate/20')}
     >
       <span className={cx('absolute top-1 left-1 size-5 rounded-full bg-snow shadow transition-transform', on && 'translate-x-5')} />
     </button>

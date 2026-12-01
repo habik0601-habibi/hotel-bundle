@@ -119,7 +119,7 @@ export function HomePage() {
             </div>
           ))}
         </div>
-        <Link to="/tours/lobby" className="mt-8 inline-block font-semibold text-pine underline underline-offset-4">
+        <Link to="/tours/lobby" className="mt-6 inline-block py-2 font-semibold text-pine underline underline-offset-4">
           Tour the lobby and rooftop pool in 3D
         </Link>
       </Section>

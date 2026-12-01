@@ -1,9 +1,8 @@
 import { Suspense, useEffect, type ReactNode } from 'react'
-import { Route, Routes, useLocation } from 'react-router'
+import { Link, Route, Routes, useLocation } from 'react-router'
 import { PinGate } from './ui/chrome'
 import { Shell } from './pages/Shell'
 import { StaffShell } from './pages/StaffShell'
-import { useHotel } from './state/hotel'
 import { HomePage } from './pages/public/HomePage'
 import { RoomTypePage } from './pages/public/RoomTypePage'
 import { BookPage } from './pages/public/BookPage'
@@ -17,14 +16,13 @@ import { StaffBoard } from './pages/staff/StaffBoard'
 import { FeedbackPage } from './pages/public/FeedbackPage'
 import { OwnerLayout } from './pages/owner/OwnerLayout'
 
-function Placeholder({ name }: { name: string }) {
-  const wifi = useHotel((s) => s.settings.wifiName)
+function NotFound() {
   return (
-    <div className="mx-auto max-w-6xl px-6 py-16">
-      <h1 className="text-4xl font-semibold">{name}</h1>
-      <p className="mt-2 text-muted" data-testid="wifi">
-        WiFi: {wifi}
-      </p>
+    <div className="mx-auto max-w-xl px-6 py-24 text-center">
+      <h1 className="text-4xl font-semibold">This page doesn't exist.</h1>
+      <Link to="/" className="mt-4 inline-block font-semibold text-pine underline">
+        Go to the hotel home page
+      </Link>
     </div>
   )
 }
@@ -61,7 +59,7 @@ export function App() {
         <Route path="/desk" element={staff('reception', 'Reception', <DeskPage />)} />
         <Route path="/staff" element={staff('staff', 'Staff board', <StaffBoard />)} />
         <Route path="/owner/*" element={staff('owner', 'Owner dashboard', <OwnerLayout />)} />
-        <Route path="*" element={<Shell><Placeholder name="Page not found" /></Shell>} />
+        <Route path="*" element={<Shell><NotFound /></Shell>} />
       </Routes>
     </Suspense>
   )

@@ -48,7 +48,7 @@ export function Shell({ children, overlay }: { children: ReactNode; overlay?: bo
               Book direct
             </Link>
           </nav>
-          <button className={cx('md:hidden', overlay ? 'text-snow' : 'text-slate')} onClick={() => setOpen(!open)} aria-label="Menu">
+          <button className={cx('-mr-2 p-2 md:hidden', overlay ? 'text-snow' : 'text-slate')} onClick={() => setOpen(!open)} aria-label="Menu">
             {open ? <X /> : <Menu />}
           </button>
         </div>
