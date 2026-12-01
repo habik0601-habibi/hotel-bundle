@@ -4,6 +4,8 @@ import { PinGate } from './ui/chrome'
 import { Shell } from './pages/Shell'
 import { StaffShell } from './pages/StaffShell'
 import { useHotel } from './state/hotel'
+import { HomePage } from './pages/public/HomePage'
+import { RoomTypePage } from './pages/public/RoomTypePage'
 
 function Placeholder({ name }: { name: string }) {
   const wifi = useHotel((s) => s.settings.wifiName)
@@ -37,8 +39,8 @@ export function App() {
     <Suspense fallback={null}>
       <ScrollToHash />
       <Routes>
-        <Route path="/" element={<Shell overlay><Placeholder name="Home" /></Shell>} />
-        <Route path="/rooms/:typeId" element={<Shell><Placeholder name="Room" /></Shell>} />
+        <Route path="/" element={<Shell overlay><HomePage /></Shell>} />
+        <Route path="/rooms/:typeId" element={<Shell><RoomTypePage /></Shell>} />
         <Route path="/tours/:sceneId?" element={<Shell><Placeholder name="Tours" /></Shell>} />
         <Route path="/book" element={<Shell><Placeholder name="Book" /></Shell>} />
         <Route path="/booking/:code" element={<Shell><Placeholder name="Booking" /></Shell>} />
