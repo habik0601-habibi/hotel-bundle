@@ -1,7 +1,7 @@
 // Numbers and controls for the owner's dashboard.
 
 import { addDays, toKey } from './dates'
-import type { BookingSource, DateKey, Fail, HotelState } from './types'
+import type { BookingSource, DateKey, Fail, HotelState, Settings } from './types'
 
 export interface Overview {
   totalRooms: number
@@ -74,4 +74,44 @@ export function setRoomStatus(s: HotelState, roomNumber: string, status: 'vacant
   if (r.status === 'occupied') return { ok: false, reason: 'occupied' }
   r.status = status
   return { ok: true }
+}
+
+export function adjustStock(s: HotelState, stockId: string, delta: number): { ok: true } | Fail<'not-found' | 'negative'> {
+  const st = s.stock.find((x) => x.id === stockId)
+  if (!st) return { ok: false, reason: 'not-found' }
+  if (st.qty + delta < 0) return { ok: false, reason: 'negative' }
+  st.qty += delta
+  return { ok: true }
+}
+
+export function toggleShift(s: HotelState, staffId: string): { ok: true } | Fail<'not-found'> {
+  const p = s.staff.find((x) => x.id === staffId)
+  if (!p) return { ok: false, reason: 'not-found' }
+  p.onShift = !p.onShift
+  return { ok: true }
+}
+
+type EditableSettings = Partial<Pick<Settings, 'taxRate' | 'directDiscount' | 'wifiName' | 'wifiPassword' | 'googleReviewUrl' | 'promoCodes'>>
+
+export function updateSettings(s: HotelState, patch: EditableSettings): { ok: true } | Fail<'invalid'> {
+  const rateOk = (r: number | undefined) => r === undefined || (Number.isFinite(r) && r >= 0 && r <= 0.5)
+  if (!rateOk(patch.taxRate) || !rateOk(patch.directDiscount)) return { ok: false, reason: 'invalid' }
+  if (patch.wifiName !== undefined && !patch.wifiName.trim()) return { ok: false, reason: 'invalid' }
+  const next = { ...patch }
+  if (next.promoCodes) next.promoCodes = [...new Set(next.promoCodes.map((c) => c.trim().toUpperCase()).filter(Boolean))]
+  Object.assign(s.settings, next)
+  return { ok: true }
+}
+
+export function updatePrice(s: HotelState, kind: 'room' | 'addon' | 'menu', id: string, price: number): { ok: true } | Fail<'not-found' | 'invalid'> {
+  if (!Number.isInteger(price) || price < 0) return { ok: false, reason: 'invalid' }
+  const target = kind === 'room' ? s.roomTypes.find((x) => x.id === id) : kind === 'addon' ? s.addOns.find((x) => x.id === id) : s.menu.find((x) => x.id === id)
+  if (!target) return { ok: false, reason: 'not-found' }
+  if (kind === 'room') (target as { nightly: number }).nightly = price
+  else (target as { price: number }).price = price
+  return { ok: true }
+}
+
+export function tasksDoneToday(s: HotelState, staffId: string, today: DateKey): number {
+  return s.orders.filter((o) => o.staffId === staffId && o.status === 'delivered' && dayOf(o.updatedAt) === today).length
 }

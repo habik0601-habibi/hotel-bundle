@@ -1,11 +1,12 @@
-import type { ReactNode } from 'react'
 import { NavLink, Route, Routes } from 'react-router'
 import { useHotel } from '../../state/hotel'
 import { cx } from '../../ui/kit'
 import { BookingsTab } from './BookingsTab'
 import { HousekeepingTab } from './HousekeepingTab'
+import { InboxTab, SalesTab, StaffTab, StockTab } from './MoreTabs'
 import { Overview } from './Overview'
 import { RoomsTab } from './RoomsTab'
+import { SettingsTab } from './SettingsTab'
 
 const TABS: { to: string; label: string }[] = [
   { to: '', label: 'Overview' },
@@ -18,9 +19,6 @@ const TABS: { to: string; label: string }[] = [
   { to: 'inbox', label: 'Inbox' },
   { to: 'settings', label: 'Settings' },
 ]
-
-/** Later tabs register here (stock, staff, sales, inbox, settings). */
-export const EXTRA_TABS: Record<string, () => ReactNode> = {}
 
 export function OwnerLayout() {
   const badges = useHotel((s) => ({
@@ -49,10 +47,12 @@ export function OwnerLayout() {
           <Route path="rooms" element={<RoomsTab />} />
           <Route path="bookings" element={<BookingsTab />} />
           <Route path="housekeeping" element={<HousekeepingTab />} />
-          {Object.entries(EXTRA_TABS).map(([path, El]) => (
-            <Route key={path} path={path} element={<El />} />
-          ))}
-          <Route path="*" element={<p className="text-muted">This section is coming next.</p>} />
+          <Route path="stock" element={<StockTab />} />
+          <Route path="staff" element={<StaffTab />} />
+          <Route path="sales" element={<SalesTab />} />
+          <Route path="inbox" element={<InboxTab />} />
+          <Route path="settings" element={<SettingsTab />} />
+          <Route path="*" element={<Overview />} />
         </Routes>
       </div>
     </div>
