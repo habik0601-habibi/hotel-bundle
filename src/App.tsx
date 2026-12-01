@@ -15,6 +15,7 @@ import { StayPage } from './pages/stay/StayPage'
 import { StaffBoard } from './pages/staff/StaffBoard'
 import { FeedbackPage } from './pages/public/FeedbackPage'
 import { OwnerLayout } from './pages/owner/OwnerLayout'
+import { CapturePage } from './pages/owner/CapturePage'
 
 function NotFound() {
   return (
@@ -58,6 +59,7 @@ export function App() {
         <Route path="/stay/:token" element={<StayPage />} />
         <Route path="/desk" element={staff('reception', 'Reception', <DeskPage />)} />
         <Route path="/staff" element={staff('staff', 'Staff board', <StaffBoard />)} />
+        <Route path="/capture" element={<PinGate role="owner"><CapturePage /></PinGate>} />
         <Route path="/owner/*" element={staff('owner', 'Owner dashboard', <OwnerLayout />)} />
         <Route path="*" element={<Shell><NotFound /></Shell>} />
       </Routes>

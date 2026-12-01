@@ -2,10 +2,11 @@
 // that already exists (e.g. a new Deluxe room 209), or a new kind of room
 // with its price, details, room numbers and a 360° tour made from photos.
 
-import { ArrowLeft, ArrowRight, CalendarCheck, CheckCircle2, ImagePlus, MapPin, Trash2, X } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router'
-import { deleteImage, putImage } from '../../core/blobs'
+import { ArrowLeft, ArrowRight, CalendarCheck, Camera, CheckCircle2, ImagePlus, MapPin, Trash2, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
+import { deleteImage, getImage, putImage } from '../../core/blobs'
+import { CAPTURE_KEY } from './CapturePage'
 import { makeId } from '../../core/ids'
 import { formatPKR } from '../../domain/pricing'
 import { addRooms, createRoomType, floorOf, parseRoomNumbers } from '../../domain/rooms'
@@ -61,7 +62,9 @@ function RoomNumbers({ text, onText, ready, onReady }: { text: string; onText: (
 
 export function AddRoomPage() {
   const types = useHotel((s) => s.roomTypes)
-  const [mode, setMode] = useState<Mode>('existing')
+  const [params] = useSearchParams()
+  const fromCapture = params.get('from') === 'capture'
+  const [mode, setMode] = useState<Mode>(fromCapture ? 'new' : 'existing')
   const [done, setDone] = useState<{ title: string; typeId: string; numbers: string[] } | null>(null)
 
   if (done) {
@@ -102,7 +105,7 @@ export function AddRoomPage() {
           </button>
         ))}
       </div>
-      {mode === 'existing' ? <ExistingTypeForm types={types} onDone={setDone} /> : <NewTypeForm onDone={setDone} />}
+      {mode === 'existing' ? <ExistingTypeForm types={types} onDone={setDone} /> : <NewTypeForm onDone={setDone} fromCapture={fromCapture} />}
     </div>
   )
 }
@@ -147,7 +150,7 @@ interface Photo {
   h: number
 }
 
-function NewTypeForm({ onDone }: { onDone: (d: { title: string; typeId: string; numbers: string[] }) => void }) {
+function NewTypeForm({ onDone, fromCapture }: { onDone: (d: { title: string; typeId: string; numbers: string[] }) => void; fromCapture?: boolean }) {
   const [name, setName] = useState('')
   const [nightly, setNightly] = useState('16000')
   const [maxGuests, setMaxGuests] = useState('3')
@@ -183,7 +186,7 @@ function NewTypeForm({ onDone }: { onDone: (d: { title: string; typeId: string; 
     [built],
   )
 
-  const addFiles = async (list: FileList | null) => {
+  const addFiles = async (list: FileList | File[] | null) => {
     if (!list) return
     const next = [...photos]
     for (const file of [...list].slice(0, 4 - photos.length)) {
@@ -197,6 +200,15 @@ function NewTypeForm({ onDone }: { onDone: (d: { title: string; typeId: string; 
     setBuilt(null)
     setHotspots([])
   }
+  // A photo just made on the Capture screen comes straight in.
+  const took = useRef(false)
+  useEffect(() => {
+    if (!fromCapture || took.current) return
+    took.current = true
+    void getImage(CAPTURE_KEY).then((b) => b && addFiles([new File([b], 'captured-360.jpg', { type: 'image/jpeg' })]))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fromCapture])
+
   const move = (i: number, d: -1 | 1) => {
     const next = [...photos]
     ;[next[i], next[i + d]] = [next[i + d], next[i]]
@@ -347,6 +359,10 @@ function NewTypeForm({ onDone }: { onDone: (d: { title: string; typeId: string; 
             </label>
           )}
         </div>
+
+        <Link to="/capture" className="inline-flex items-center gap-2 rounded-full bg-pine px-4 py-2 text-sm font-semibold text-snow">
+          <Camera size={16} /> Capture with phone (guided 360°)
+        </Link>
 
         {photos.length > 0 && !single360 && (
           <div className="grid gap-4 rounded-2xl bg-mist p-4 sm:grid-cols-2">
