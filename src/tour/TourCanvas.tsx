@@ -4,7 +4,7 @@
 import { PerformanceMonitor } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { CalendarCheck, Hand, Move3d, X } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
 import * as THREE from 'three'
 import type { RoomTypeId } from '../domain/types'
 import { cx } from '../ui/kit'
@@ -112,12 +112,12 @@ export function TourCanvas({
   const [dpr, setDpr] = useState(1.5)
   const [selected, setSelected] = useState<HotspotDef | null>(null)
   const [touched, setTouched] = useState(false)
-  const view = useRef<View>({ yaw: scene.yaw ?? 0, pitch: -0.05, fov: 70, idle: true })
+  const view = useRef<View>({ yaw: scene.yaw ?? 0, pitch: -0.05, fov: 75, idle: true })
   const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null)
   const pins = useRef<(HTMLElement | null)[]>([])
 
   useEffect(() => {
-    view.current = { yaw: scene.yaw ?? 0, pitch: -0.05, fov: 70, idle: true }
+    view.current = { yaw: scene.yaw ?? 0, pitch: -0.05, fov: 75, idle: true }
     setSelected(null)
     setTouched(false)
   }, [scene])
@@ -158,7 +158,7 @@ export function TourCanvas({
   }
   const wheel = (e: React.WheelEvent) => {
     if (compact) return
-    view.current.fov = THREE.MathUtils.clamp(view.current.fov + e.deltaY * 0.03, 50, 80)
+    view.current.fov = THREE.MathUtils.clamp(view.current.fov + e.deltaY * 0.03, 45, 90)
     view.current.idle = false
   }
 
@@ -178,13 +178,13 @@ export function TourCanvas({
       role="img"
       aria-label={`3D tour of the ${scene.title}. Drag to look around.`}
     >
-      <Canvas dpr={dpr} camera={{ fov: 70, near: 0.05, far: 200, position: scene.eye }} gl={{ antialias: true }} shadows={false}>
+      <Canvas dpr={dpr} camera={{ fov: 75, near: 0.05, far: 200, position: scene.eye }} gl={{ antialias: true }} shadows={false}>
         <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(Math.min(2, window.devicePixelRatio))} />
-        <color attach="background" args={[scene.outdoor ? '#9fbcc4' : '#2a2520']} />
-        <ambientLight intensity={scene.outdoor ? 1.2 : 0.55} color="#fff6e8" />
-        <hemisphereLight args={['#dfe8ea', '#6b4a33', scene.outdoor ? 0.9 : 0.45]} />
+        <color attach="background" args={['#1e3a2f']} />
         <Look view={view} eye={scene.eye} />
-        <Room />
+        <Suspense fallback={null}>
+          <Room />
+        </Suspense>
         {!compact && <Projector hotspots={scene.hotspots} pins={pins} />}
       </Canvas>
       {!compact &&

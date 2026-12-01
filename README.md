@@ -53,7 +53,7 @@ Demo PINs: **Reception / Staff `1234`**, **Owner `0000`**. Use "Demo — switch 
 
 Open four browser tabs side by side: **Website**, **Reception** (`/desk`), **Staff board** (`/staff`) and **Owner** (`/owner`).
 
-1. **Website:** on the home page, the Deluxe Room turns in 3D behind the headline. Open *3D tours*, walk the Deluxe Room, lobby and rooftop pool.
+1. **Website:** on the home page, the Deluxe Room turns in 3D behind the headline. Open *3D tours*, walk the Deluxe Room, lobby and heated pool.
 2. Click **Book this room** inside the tour. Pick dates on the live calendar and add breakfast and the airport pickup. Note the direct price against the third-party price.
 3. Enter a name and a mobile number, **hold the room** (10-minute timer), pay with the demo JazzCash option. The booking QR appears. *(Owner tab: the booking shows up at once.)*
 4. Click **Check in online**: CNIC number, ID photo, consent.
@@ -93,10 +93,26 @@ src/
   core/      store (localStorage + Web Locks + BroadcastChannel), IndexedDB images, ids
   domain/    business rules + tests (pricing, availability, bookings, stay, checkout, owner)
   data/      demo seed data (18 rooms, 30 days of history)
-  tour/      3D tours (react-three-fiber): room kit, rooms, lobby, rooftop pool
+  tour/      3D tours (react-three-fiber): real 360° photos of each space + clickable hotspots
   pages/     public site, reception desk, guest room page, staff board, owner dashboard
   ui/        shared components (calendar, QR, scanner, phone frame...)
 docs/superpowers/   design and implementation plan
 ```
 
 Built with React, TypeScript, Vite, Tailwind CSS, three.js, qrcode and jsQR.
+
+## Photo credits
+
+The 3D tours use real 360° photographs from [Poly Haven](https://polyhaven.com), released under
+CC0 (public domain), so they are free to use. They stand in for the fictional hotel's own rooms.
+
+| Space | Poly Haven photo | Photographer |
+|---|---|---|
+| Standard Room | Hotel Room | Greg Zaal |
+| Deluxe Room | Relax Inn Seaview Suite | Dario Barresi, Jenelle van Heerden |
+| Family Suite | Glasshouse Interior | Dario Barresi |
+| Lobby lounge | Lythwood Lounge | Greg Zaal |
+| Heated indoor pool | Indoor Pool | Oliksiy Yakovlyev |
+
+To show a real room instead, replace `public/tours/<space>.jpg` with any 2:1 equirectangular
+panorama (4096×2048 works well) and move the hotspots in `src/tour/scenes.tsx`.

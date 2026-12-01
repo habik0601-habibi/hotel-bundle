@@ -70,7 +70,7 @@ export function Shell({ children, overlay }: { children: ReactNode; overlay?: bo
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-3">
           <div>
             <Logo light />
-            <p className="mt-3 max-w-xs text-sm">Mall Road, Murree. A small hill hotel with eighteen rooms, a rooftop pool and a fire in the lobby every night.</p>
+            <p className="mt-3 max-w-xs text-sm">Mall Road, Murree. A small hill hotel with eighteen rooms, a heated indoor pool and a fire in the lobby every night.</p>
           </div>
           <div className="text-sm">
             <div className="font-semibold text-snow">Stay with us</div>
@@ -84,6 +84,7 @@ export function Shell({ children, overlay }: { children: ReactNode; overlay?: bo
           <div className="text-sm">
             <div className="font-semibold text-snow">About this site</div>
             <p className="mt-2">A student demo project. The hotel is fictional and no payments are taken.</p>
+            <p className="mt-2 text-xs text-snow/60">Room, lobby and pool panoramas by Greg Zaal, Dario Barresi, Jenelle van Heerden and Oliksiy Yakovlyev via Poly Haven (CC0).</p>
             <RoleSwitcher className="mt-4 inline-block text-snow" />
           </div>
         </div>

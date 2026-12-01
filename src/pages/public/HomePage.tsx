@@ -4,7 +4,6 @@ import { Link } from 'react-router'
 import { formatPKR } from '../../domain/pricing'
 import { useHotel } from '../../state/hotel'
 import { LazyTour } from '../../tour/LazyTour'
-import { Mountains } from '../../ui/Mountains'
 
 /** The live 3D Deluxe Room, slowly turning behind the headline. */
 function HeroBackdrop() {
@@ -16,7 +15,7 @@ function HeroBackdrop() {
 }
 
 const FACILITIES: { icon: typeof Waves; title: string; text: string }[] = [
-  { icon: Waves, title: 'Heated rooftop pool', text: 'Swim with the pines below you, open 7 am to 10 pm.' },
+  { icon: Waves, title: 'Heated indoor pool', text: 'Swim at 30°C while it snows outside, open 7 am to 10 pm.' },
   { icon: Flame, title: 'Bonfire nights', text: 'Chai, music and a fire on the terrace when the evenings turn cold.' },
   { icon: Utensils, title: 'Restaurant & room service', text: 'Karahi, daal, parathas and chai, ordered from your room QR.' },
   { icon: MapPin, title: 'Ten minutes to Mall Road', text: 'Close to the action, far enough to hear the wind in the trees.' },
@@ -67,7 +66,7 @@ export function HomePage() {
           {types.map((t) => (
             <article key={t.id} className="flex flex-col overflow-hidden rounded-[28px] border border-line bg-snow">
               <div className="relative h-40 overflow-hidden">
-                <Mountains className="h-full w-full" />
+                <img src={`/tours/thumbs/${t.sceneId}.jpg`} alt={`${t.name}, photographed inside`} loading="lazy" className="h-full w-full object-cover" />
                 <span className="absolute top-3 left-3 rounded-full bg-snow/90 px-3 py-1 text-xs font-semibold text-pine">{t.sizeM2} m²</span>
               </div>
               <div className="flex flex-1 flex-col p-5">
@@ -120,7 +119,7 @@ export function HomePage() {
           ))}
         </div>
         <Link to="/tours/lobby" className="mt-6 inline-block py-2 font-semibold text-pine underline underline-offset-4">
-          Tour the lobby and rooftop pool in 3D
+          Tour the lobby lounge and heated pool in 3D
         </Link>
       </Section>
 
