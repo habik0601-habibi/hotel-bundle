@@ -107,7 +107,7 @@ export function TourCanvas({
   compact?: boolean
   className?: string
 }) {
-  const scene = scenes[sceneId] ?? scenes.deluxe!
+  const scene = scenes[sceneId] ?? scenes.deluxe
   const [gl] = useState(webglAvailable)
   const [dpr, setDpr] = useState(1.5)
   const [selected, setSelected] = useState<HotspotDef | null>(null)

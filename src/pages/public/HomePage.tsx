@@ -3,11 +3,16 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { formatPKR } from '../../domain/pricing'
 import { useHotel } from '../../state/hotel'
+import { LazyTour } from '../../tour/LazyTour'
 import { Mountains } from '../../ui/Mountains'
 
-/** Replaced by the live 3D room in Task 9. */
+/** The live 3D Deluxe Room, slowly turning behind the headline. */
 function HeroBackdrop() {
-  return <Mountains className="absolute inset-0 h-full w-full" />
+  return (
+    <div className="absolute inset-0">
+      <LazyTour sceneId="deluxe" compact className="h-full w-full" />
+    </div>
+  )
 }
 
 const FACILITIES: { icon: typeof Waves; title: string; text: string }[] = [
@@ -40,7 +45,7 @@ export function HomePage() {
     <div>
       <section className="relative isolate flex min-h-[92vh] items-end overflow-hidden bg-pine text-snow">
         <HeroBackdrop />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-pine/90 via-pine/30 to-pine/50" />
+        <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-pine/95 via-pine/65 to-pine/5 max-md:bg-linear-to-t max-md:from-pine/95 max-md:via-pine/70 max-md:to-pine/20" />
         <div className="relative mx-auto w-full max-w-6xl px-4 pt-28 pb-14 sm:px-6 sm:pb-20">
           <h1 className="max-w-3xl text-5xl leading-[1.02] font-semibold sm:text-7xl">Walk through your room before you book it.</h1>
           <p className="mt-5 max-w-xl text-lg text-snow/85">

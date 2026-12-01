@@ -24,6 +24,7 @@ import {
   Wardrobe,
   Window,
 } from './roomKit'
+import { Lobby, RooftopPool } from './PlaceScenes'
 
 export type SceneId = 'standard' | 'deluxe' | 'suite' | 'lobby' | 'pool'
 
@@ -123,7 +124,7 @@ function FamilySuite() {
   )
 }
 
-export const scenes: Partial<Record<SceneId, SceneDef>> = {
+export const scenes: Record<SceneId, SceneDef> = {
   standard: {
     id: 'standard',
     title: 'Standard Room',
@@ -161,6 +162,31 @@ export const scenes: Partial<Record<SceneId, SceneDef>> = {
       { id: 'fire', label: 'Fireplace', detail: 'A real log fire, lit by staff on request. Perfect for December.', position: [-3.1, 1.2, 0.6] },
       { id: 'lounge', label: 'Sitting lounge', detail: 'Sofa, armchair and coffee table for the whole family.', position: [-1.2, 0.9, 1.2] },
       { id: 'book', label: 'Book this room', detail: 'Room for five. Check dates and book direct.', position: [1.6, 1.4, -0.8], action: { kind: 'book', typeId: 'suite' } },
+    ],
+  },
+  lobby: {
+    id: 'lobby',
+    title: 'Lobby',
+    eye: [0.5, 1.65, 3.2],
+    render: Lobby,
+    hotspots: [
+      { id: 'desk', label: 'Reception', detail: 'Open 24 hours. Show your booking QR here for one-tap check-in.', position: [0, 1.5, -3.9] },
+      { id: 'fire', label: 'Fireside lounge', detail: 'Free chai by the fire every evening from 6 pm.', position: [-3.6, 1.3, 0.5] },
+      { id: 'pool', label: 'Go up to the rooftop pool', detail: '', position: [3.2, 1.7, -4.6], action: { kind: 'goto', sceneId: 'pool' } },
+      { id: 'room', label: 'See a Deluxe Room', detail: '', position: [3.6, 1.4, 0.2], action: { kind: 'goto', sceneId: 'deluxe' } },
+    ],
+  },
+  pool: {
+    id: 'pool',
+    title: 'Rooftop pool',
+    eye: [0, 1.9, 4.2],
+    outdoor: true,
+    render: RooftopPool,
+    hotspots: [
+      { id: 'water', label: 'Heated pool', detail: 'Kept at 30°C all winter. Open 7 am to 10 pm, towels by the door.', position: [0, 0.8, -1.5] },
+      { id: 'loungers', label: 'Sun loungers', detail: 'Free for guests. Ask the bar for chai or fresh juice.', position: [-5.6, 1, -1.6] },
+      { id: 'view', label: 'Valley view', detail: 'The highest pool deck on our side of Murree, facing the Galyat hills.', position: [0, 1.6, -6.8] },
+      { id: 'lobby', label: 'Back to the lobby', detail: '', position: [5, 1.6, 6.6], action: { kind: 'goto', sceneId: 'lobby' } },
     ],
   },
 }

@@ -9,6 +9,7 @@ import { RoomTypePage } from './pages/public/RoomTypePage'
 import { BookPage } from './pages/public/BookPage'
 import { BookingPage } from './pages/public/BookingPage'
 import { MyBookingPage } from './pages/public/MyBookingPage'
+import { ToursPage } from './pages/public/ToursPage'
 
 function Placeholder({ name }: { name: string }) {
   const wifi = useHotel((s) => s.settings.wifiName)
@@ -44,7 +45,7 @@ export function App() {
       <Routes>
         <Route path="/" element={<Shell overlay><HomePage /></Shell>} />
         <Route path="/rooms/:typeId" element={<Shell><RoomTypePage /></Shell>} />
-        <Route path="/tours/:sceneId?" element={<Shell><Placeholder name="Tours" /></Shell>} />
+        <Route path="/tours/:sceneId?" element={<Shell><ToursPage /></Shell>} />
         <Route path="/book" element={<Shell><BookPage /></Shell>} />
         <Route path="/booking/:code" element={<Shell><BookingPage /></Shell>} />
         <Route path="/my-booking" element={<Shell><MyBookingPage /></Shell>} />
