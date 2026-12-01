@@ -24,7 +24,7 @@ function monthStart(k: DateKey) {
 }
 
 export function Calendar({ typeId, value, onChange }: { typeId: RoomTypeId; value: Range; onChange: (r: Range) => void }) {
-  const now = useNow(30_000)
+  const now = useNow(5_000)
   const today = todayKey(now)
   const [month, setMonth] = useState(() => monthStart(value.checkIn ?? today))
   const [hint, setHint] = useState<string | null>(null)

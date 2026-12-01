@@ -25,7 +25,7 @@ export function RoomTypePage() {
   const type = useHotel((s) => s.roomTypes.find((t) => t.id === typeId))
   const others = useHotel((s) => s.roomTypes.filter((t) => t.id !== typeId))
   const draft = useBookingDraft()
-  const now = useNow(30_000)
+  const now = useNow(5_000)
 
   useEffect(() => {
     if (type && draft.typeId !== type.id) draft.set({ typeId: type.id, guests: Math.min(draft.guests, type.maxGuests) })
