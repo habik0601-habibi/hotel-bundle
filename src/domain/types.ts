@@ -2,7 +2,28 @@
 
 export type DateKey = string // 'YYYY-MM-DD' in local time
 
-export type RoomTypeId = 'standard' | 'deluxe' | 'suite'
+/** Built-in types are 'standard' | 'deluxe' | 'suite'; the owner can add more. */
+export type RoomTypeId = string
+
+/** A spot the owner marked on a room's 360° photo (u, v = 0..1 across / down the photo). */
+export interface TourHotspot {
+  id: string
+  label: string
+  detail: string
+  u: number
+  v: number
+  /** The "Book this room" marker. */
+  book?: boolean
+}
+
+/** 360° tour the owner made for a room type they added. */
+export interface RoomTour {
+  /** 'idb:<key>' for a photo kept in this browser's IndexedDB, or a URL. */
+  image: string
+  /** Starting look direction (radians). */
+  yaw: number
+  hotspots: TourHotspot[]
+}
 
 export interface RoomType {
   id: RoomTypeId
@@ -15,6 +36,10 @@ export interface RoomType {
   features: string[]
   sceneId: string
   blurb: string
+  /** Small card photo (data URL) for owner-added types. */
+  thumb?: string
+  /** Owner-made 360° tour; built-in types use the photos in public/tours. */
+  tour?: RoomTour
 }
 
 export type RoomStatus = 'vacant' | 'occupied' | 'cleaning' | 'maintenance'

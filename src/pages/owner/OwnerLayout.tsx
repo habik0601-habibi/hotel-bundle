@@ -1,6 +1,7 @@
 import { NavLink, Route, Routes } from 'react-router'
 import { useHotel } from '../../state/hotel'
 import { cx } from '../../ui/kit'
+import { AddRoomPage } from './AddRoomPage'
 import { BookingsTab } from './BookingsTab'
 import { HousekeepingTab } from './HousekeepingTab'
 import { InboxTab, SalesTab, StaffTab, StockTab } from './MoreTabs'
@@ -11,6 +12,7 @@ import { SettingsTab } from './SettingsTab'
 const TABS: { to: string; label: string }[] = [
   { to: '', label: 'Overview' },
   { to: 'rooms', label: 'Rooms' },
+  { to: 'add-room', label: 'Add a room' },
   { to: 'bookings', label: 'Bookings' },
   { to: 'housekeeping', label: 'Housekeeping' },
   { to: 'stock', label: 'Stock' },
@@ -45,6 +47,7 @@ export function OwnerLayout() {
         <Routes>
           <Route index element={<Overview />} />
           <Route path="rooms" element={<RoomsTab />} />
+          <Route path="add-room" element={<AddRoomPage />} />
           <Route path="bookings" element={<BookingsTab />} />
           <Route path="housekeeping" element={<HousekeepingTab />} />
           <Route path="stock" element={<StockTab />} />

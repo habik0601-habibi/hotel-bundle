@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { formatDate } from '../../domain/dates'
 import { completeHousekeeping } from '../../domain/checkout'
 import { setRoomStatus } from '../../domain/owner'
@@ -24,6 +25,11 @@ export function RoomsTab() {
 
   return (
     <div>
+      <div className="mb-4 flex justify-end">
+        <Link to="/owner/add-room" className="rounded-full bg-pine px-4 py-2 text-sm font-semibold text-snow">
+          Add a room
+        </Link>
+      </div>
       <ul className="mb-4 flex flex-wrap gap-4 text-sm">
         {(Object.keys(ROOM_STYLE) as RoomStatus[]).map((k) => (
           <li key={k} className="flex items-center gap-2">
@@ -32,7 +38,7 @@ export function RoomsTab() {
           </li>
         ))}
       </ul>
-      {[3, 2, 1].map((floor) => (
+      {[...new Set(rooms.map((r) => r.floor))].sort((a, b) => b - a).map((floor) => (
         <section key={floor} className="mb-5">
           <h2 className="mb-2 font-sans text-sm font-bold text-muted">Floor {floor}</h2>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-8">

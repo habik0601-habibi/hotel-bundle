@@ -9,6 +9,7 @@ import { useTexture } from '@react-three/drei'
 import type { JSX } from 'react'
 import * as THREE from 'three'
 import type { RoomTypeId } from '../domain/types'
+import { at, facing } from './panoMath'
 
 export type SceneId = 'standard' | 'deluxe' | 'suite' | 'lobby' | 'pool'
 
@@ -41,23 +42,10 @@ export const CREDITS: { scene: SceneId; photo: string; authors: string }[] = [
   { scene: 'pool', photo: 'Indoor Pool', authors: 'Oliksiy Yakovlyev' },
 ]
 
-const R = 10
-
-/** Direction in the 3D view of a point in the photo (matches PanoSphere's mapping). */
-export function at(u: number, v: number): [number, number, number] {
-  const phi = u * Math.PI * 2
-  const theta = v * Math.PI
-  return [R * Math.cos(phi) * Math.sin(theta), R * Math.cos(theta), R * Math.sin(phi) * Math.sin(theta)]
-}
-
-/** Camera yaw that looks at column u of the photo. */
-export const facing = (u: number) => {
-  const phi = u * Math.PI * 2
-  return Math.atan2(-Math.cos(phi), -Math.sin(phi))
-}
+export { at, facing } from './panoMath'
 
 /** The photo wrapped around the viewer on the inside of a sphere. */
-function PanoSphere({ url }: { url: string }) {
+export function PanoSphere({ url }: { url: string }) {
   const tex = useTexture(url, (t) => {
     const x = t as THREE.Texture
     x.colorSpace = THREE.SRGBColorSpace

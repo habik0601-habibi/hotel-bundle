@@ -66,7 +66,7 @@ export function HomePage() {
           {types.map((t) => (
             <article key={t.id} className="flex flex-col overflow-hidden rounded-[28px] border border-line bg-snow">
               <div className="relative h-40 overflow-hidden">
-                <img src={`/tours/thumbs/${t.sceneId}.jpg`} alt={`${t.name}, photographed inside`} loading="lazy" className="h-full w-full object-cover" />
+                <img src={t.thumb ?? `/tours/thumbs/${t.sceneId}.jpg`} alt={`${t.name}, photographed inside`} loading="lazy" className="h-full w-full object-cover" />
                 <span className="absolute top-3 left-3 rounded-full bg-snow/90 px-3 py-1 text-xs font-semibold text-pine">{t.sizeM2} m²</span>
               </div>
               <div className="flex flex-1 flex-col p-5">

@@ -1,16 +1,15 @@
 import { CalendarCheck, CornerDownRight } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router'
 import { LazyTour } from '../../tour/LazyTour'
-import { scenes, type SceneId } from '../../tour/scenes'
+import { useSceneDef, useTourList } from '../../tour/customScenes'
 import { cx } from '../../ui/kit'
-
-const ORDER: SceneId[] = ['standard', 'deluxe', 'suite', 'lobby', 'pool']
 
 export function ToursPage() {
   const { sceneId } = useParams()
   const navigate = useNavigate()
-  const current: SceneId = ORDER.includes(sceneId as SceneId) ? (sceneId as SceneId) : 'deluxe'
-  const scene = scenes[current]
+  const list = useTourList()
+  const current = list.some((x) => x.id === sceneId) ? sceneId! : 'deluxe'
+  const scene = useSceneDef(current)
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
@@ -18,14 +17,14 @@ export function ToursPage() {
       <p className="mt-1 text-muted">Drag to look around. Tap the markers to learn more.</p>
 
       <nav className="mt-5 flex flex-wrap gap-2" aria-label="Choose a space">
-        {ORDER.map((id) => (
+        {list.map(({ id, title }) => (
           <button
             key={id}
             onClick={() => navigate(`/tours/${id}`)}
             aria-current={id === current}
             className={cx('rounded-full px-4 py-2 text-sm font-semibold', id === current ? 'bg-pine text-snow' : 'bg-snow text-slate hover:bg-mist-2')}
           >
-            {scenes[id].title}
+            {title}
           </button>
         ))}
       </nav>

@@ -9,7 +9,9 @@ import * as THREE from 'three'
 import type { RoomTypeId } from '../domain/types'
 import { cx } from '../ui/kit'
 import { Mountains } from '../ui/Mountains'
-import { scenes, type HotspotDef, type SceneId } from './scenes'
+import { useSceneDef } from './customScenes'
+import { uvFromDir } from './panoMath'
+import type { HotspotDef, SceneDef, SceneId } from './scenes'
 
 interface View {
   yaw: number
@@ -94,33 +96,50 @@ function HotspotPin({ h, active, onSelect, pinRef }: { h: HotspotDef; active: bo
   )
 }
 
+/** Hands the camera to the click handler outside the canvas. */
+function CameraGrab({ to }: { to: React.MutableRefObject<THREE.Camera | null> }) {
+  const { camera } = useThree()
+  to.current = camera
+  return null
+}
+
 export function TourCanvas({
   sceneId,
+  scene: sceneOverride,
+  onPick,
   onBook,
   onGoto,
   compact = false,
   className,
 }: {
-  sceneId: SceneId
+  sceneId: string
+  /** Show this scene instead (e.g. a tour still being made). */
+  scene?: SceneDef
+  /** Called with the photo position (u, v) when the viewer clicks without dragging. */
+  onPick?: (u: number, v: number) => void
   onBook?: (typeId: RoomTypeId) => void
   onGoto?: (sceneId: SceneId) => void
   compact?: boolean
   className?: string
 }) {
-  const scene = scenes[sceneId] ?? scenes.deluxe
+  const resolved = useSceneDef(sceneId)
+  const scene = sceneOverride ?? resolved
+  const cam = useRef<THREE.Camera | null>(null)
   const [gl] = useState(webglAvailable)
   const [dpr, setDpr] = useState(1.5)
   const [selected, setSelected] = useState<HotspotDef | null>(null)
   const [touched, setTouched] = useState(false)
-  const view = useRef<View>({ yaw: scene.yaw ?? 0, pitch: -0.05, fov: 75, idle: true })
+  const view = useRef<View>({ yaw: scene.yaw ?? 0, pitch: -0.05, fov: 75, idle: !onPick })
   const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null)
   const pins = useRef<(HTMLElement | null)[]>([])
 
   useEffect(() => {
-    view.current = { yaw: scene.yaw ?? 0, pitch: -0.05, fov: 75, idle: true }
+    view.current = { yaw: scene.yaw ?? 0, pitch: -0.05, fov: 75, idle: !onPick }
     setSelected(null)
     setTouched(false)
-  }, [scene])
+    // a draft scene is rebuilt as markers are added: keep the owner's view
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scene.id, scene.yaw])
 
   const Room = useMemo(() => scene.render, [scene])
 
@@ -153,8 +172,16 @@ export function TourCanvas({
     v.pitch = THREE.MathUtils.clamp(v.pitch + dy * 0.004, -PITCH, PITCH)
     if (!touched) setTouched(true)
   }
-  const up = () => {
+  const up = (e?: RPointerEvent) => {
+    const d = drag.current
     drag.current = null
+    if (!e || !d || d.moved || !onPick || !cam.current) return
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
+    const ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1)
+    const ray = new THREE.Raycaster()
+    ray.setFromCamera(ndc, cam.current)
+    const { u, v } = uvFromDir(ray.ray.direction.x, ray.ray.direction.y, ray.ray.direction.z)
+    onPick(u, v)
   }
   const wheel = (e: React.WheelEvent) => {
     if (compact) return
@@ -169,11 +196,11 @@ export function TourCanvas({
 
   return (
     <div
-      className={cx('relative overflow-hidden select-none', compact ? 'pointer-events-none' : 'cursor-grab active:cursor-grabbing', className ?? 'h-[340px] sm:h-[460px]')}
+      className={cx('relative overflow-hidden select-none', compact ? 'pointer-events-none' : onPick ? 'cursor-crosshair' : 'cursor-grab active:cursor-grabbing', className ?? 'h-[340px] sm:h-[460px]')}
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
-      onPointerCancel={up}
+      onPointerCancel={() => up()}
       onWheel={wheel}
       role="img"
       aria-label={`3D tour of the ${scene.title}. Drag to look around.`}
@@ -182,6 +209,7 @@ export function TourCanvas({
         <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(Math.min(2, window.devicePixelRatio))} />
         <color attach="background" args={['#1e3a2f']} />
         <Look view={view} eye={scene.eye} />
+        <CameraGrab to={cam} />
         <Suspense fallback={null}>
           <Room />
         </Suspense>
