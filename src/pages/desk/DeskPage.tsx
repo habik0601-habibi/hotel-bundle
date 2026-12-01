@@ -8,16 +8,10 @@ import { hotel, useHotel, useNow } from '../../state/hotel'
 import { Badge, Button, cx, EmptyState, inputCls, Modal } from '../../ui/kit'
 import { QrScanner } from '../../ui/QrScanner'
 import { CheckInPanel } from './CheckInPanel'
-import { RoomQrCard } from './RoomQrCard'
+import { CheckOutPanel } from './CheckOutPanel'
 import { WalkInForm } from './WalkInForm'
 
 type Tab = 'arrivals' | 'inhouse' | 'departures' | 'walkin'
-
-/** Departure handling is plugged in by the check-out panel. */
-export let DeparturePanel: (p: { booking: Booking }) => ReactNode = ({ booking }) => (booking.roomNumber ? <RoomQrCard roomNumber={booking.roomNumber} /> : null)
-export const setDeparturePanel = (c: typeof DeparturePanel) => {
-  DeparturePanel = c
-}
 
 function Row({ b, right, onOpen }: { b: Booking; right?: ReactNode; onOpen: () => void }) {
   const type = useHotel((s) => s.roomTypes.find((t) => t.id === b.typeId)?.name)
@@ -155,10 +149,10 @@ export function DeskPage() {
       <Modal open={scanOpen} onClose={() => setScanOpen(false)} title="Scan a booking QR">
         <QrScanner onResult={onScan} />
       </Modal>
-      <Modal open={!!open} onClose={() => setOpen(null)} title={openBooking?.status === 'checked_in' ? `Room ${openBooking.roomNumber}` : 'Check in'} wide>
+      <Modal open={!!open} onClose={() => setOpen(null)} title={openBooking?.status === 'checked_in' ? `Room ${openBooking.roomNumber}` : openBooking?.status === 'checked_out' ? 'Invoice' : 'Check in'} wide>
         {openBooking &&
-          (openBooking.status === 'checked_in' ? (
-            <DeparturePanel booking={openBooking} />
+          (openBooking.status === 'checked_in' || (openBooking.status === 'checked_out' && openBooking.invoiceId) ? (
+            <CheckOutPanel booking={openBooking} />
           ) : openBooking.status === 'confirmed' ? (
             <CheckInPanel booking={openBooking} />
           ) : (
