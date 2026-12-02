@@ -271,7 +271,7 @@ const ROWS: { name: string; ours?: boolean; cells: Cell[] }[] = [
       yes('Yes, built in'),
       yes('Yes, built in'),
       yes(),
-      yes('Proposed: Rs 8,00,000 one-time, no monthly fee'),
+      yes('Proposed: Rs 10,00,000 one-time, no monthly fee'),
     ],
   },
   {
