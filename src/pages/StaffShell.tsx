@@ -10,7 +10,7 @@ const LINKS = [
   { to: '/desk', label: 'Reception', icon: ConciergeBell },
   { to: '/staff', label: 'Staff board', icon: ClipboardList },
   { to: '/owner', label: 'Owner', icon: LayoutDashboard },
-  { to: '/', label: 'Website', icon: BedDouble },
+  { to: '/aurora', label: 'Website', icon: BedDouble },
 ]
 
 export function StaffShell({ title, actions, children }: { title: string; actions?: ReactNode; children: ReactNode }) {
@@ -25,8 +25,8 @@ export function StaffShell({ title, actions, children }: { title: string; action
               <NavLink
                 key={to}
                 to={to}
-                end={to === '/'}
-                className={({ isActive }) => cx('flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold', isActive && to !== '/' ? 'bg-snow text-pine' : 'hover:bg-snow/10')}
+                end={to === '/aurora'}
+                className={({ isActive }) => cx('flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold', isActive && to !== '/aurora' ? 'bg-snow text-pine' : 'hover:bg-snow/10')}
               >
                 <Icon size={16} />
                 {label}

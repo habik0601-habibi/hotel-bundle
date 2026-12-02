@@ -4,6 +4,7 @@ import { PinGate } from './ui/chrome'
 import { Shell } from './pages/Shell'
 import { StaffShell } from './pages/StaffShell'
 import { HomePage } from './pages/public/HomePage'
+import { ProductPage } from './pages/product/ProductPage'
 import { RoomTypePage } from './pages/public/RoomTypePage'
 import { BookPage } from './pages/public/BookPage'
 import { BookingPage } from './pages/public/BookingPage'
@@ -21,7 +22,7 @@ function NotFound() {
   return (
     <div className="mx-auto max-w-xl px-6 py-24 text-center">
       <h1 className="text-4xl font-semibold">This page doesn't exist.</h1>
-      <Link to="/" className="mt-4 inline-block font-semibold text-pine underline">
+      <Link to="/aurora" className="mt-4 inline-block font-semibold text-pine underline">
         Go to the hotel home page
       </Link>
     </div>
@@ -48,7 +49,8 @@ export function App() {
     <Suspense fallback={null}>
       <ScrollToHash />
       <Routes>
-        <Route path="/" element={<Shell overlay><HomePage /></Shell>} />
+        <Route path="/" element={<ProductPage />} />
+        <Route path="/aurora" element={<Shell overlay><HomePage /></Shell>} />
         <Route path="/rooms/:typeId" element={<Shell><RoomTypePage /></Shell>} />
         <Route path="/tours/:sceneId?" element={<Shell><ToursPage /></Shell>} />
         <Route path="/book" element={<Shell><BookPage /></Shell>} />

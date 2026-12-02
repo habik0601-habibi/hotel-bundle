@@ -6,7 +6,7 @@ import { cx } from '../ui/kit'
 
 export function Logo({ light }: { light?: boolean }) {
   return (
-    <Link to="/" className={cx('flex items-center gap-2.5', light ? 'text-snow' : 'text-pine')}>
+    <Link to="/aurora" className={cx('flex items-center gap-2.5', light ? 'text-snow' : 'text-pine')}>
       <svg viewBox="0 0 40 28" className="h-7 w-10" aria-hidden>
         <path d="M1 27 L12 10 L18 18 L26 4 L39 27 Z" fill="currentColor" />
         <path d="M23 9 L26 4 L29 9 Z" fill="#e3a23b" />
@@ -22,7 +22,7 @@ export function Logo({ light }: { light?: boolean }) {
 const NAV = [
   { to: '/rooms/standard', label: 'Rooms', match: '/rooms' },
   { to: '/tours', label: '3D tours', match: '/tours' },
-  { to: '/#offers', label: 'Offers', match: '#offers' },
+  { to: '/aurora#offers', label: 'Offers', match: '#offers' },
   { to: '/my-booking', label: 'My booking', match: '/my-booking' },
 ]
 
@@ -84,6 +84,7 @@ export function Shell({ children, overlay }: { children: ReactNode; overlay?: bo
           <div className="text-sm">
             <div className="font-semibold text-snow">About this site</div>
             <p className="mt-2">A student demo project. The hotel is fictional and no payments are taken.</p>
+            <Link to="/" className="mt-2 inline-block font-semibold text-lantern hover:underline">Runs on Hotel Bundle →</Link>
             <p className="mt-2 text-xs text-snow/60">Room, lobby and pool panoramas by Greg Zaal, Dario Barresi, Jenelle van Heerden and Oliksiy Yakovlyev via Poly Haven (CC0).</p>
             <RoleSwitcher className="mt-4 inline-block text-snow" />
           </div>

@@ -53,7 +53,7 @@ Demo PINs: **Reception / Staff `1234`**, **Owner `0000`**. Use "Demo — switch 
 
 Open four browser tabs side by side: **Website**, **Reception** (`/desk`), **Staff board** (`/staff`) and **Owner** (`/owner`).
 
-1. **Website:** on the home page, the Deluxe Room turns in 3D behind the headline. Open *3D tours*, walk the Deluxe Room, lobby and heated pool.
+1. **Website:** open `/` (the Hotel Bundle product site with every feature and the comparison table), then *Open Aurora Heights* (`/aurora`). On the hotel home page the Deluxe Room turns in 3D behind the headline. Open *3D tours*, walk the Deluxe Room, lobby and heated pool.
 2. Click **Book this room** inside the tour. Pick dates on the live calendar and add breakfast and the airport pickup. Note the direct price against the third-party price.
 3. Enter a name and a mobile number, **hold the room** (10-minute timer), pay with the demo JazzCash option. The booking QR appears. *(Owner tab: the booking shows up at once.)*
 4. Click **Check in online**: CNIC number, ID photo, consent.

@@ -15,7 +15,7 @@ export function DemoBadge() {
   )
 }
 
-const ROLE_HOME: Record<Role, string> = { guest: '/', reception: '/desk', staff: '/staff', owner: '/owner' }
+const ROLE_HOME: Record<Role, string> = { guest: '/aurora', reception: '/desk', staff: '/staff', owner: '/owner' }
 
 export function RoleSwitcher({ className }: { className?: string }) {
   return (
@@ -69,7 +69,7 @@ export function PinGate({ role, children }: { role: Role; children: ReactNode })
         <Button type="submit" className="mt-4 w-full" size="lg" disabled={pin.length < 4}>
           Unlock
         </Button>
-        <Link to="/" className="mt-3 block text-center text-sm text-muted underline">
+        <Link to="/aurora" className="mt-3 block text-center text-sm text-muted underline">
           Back to the hotel website
         </Link>
       </form>

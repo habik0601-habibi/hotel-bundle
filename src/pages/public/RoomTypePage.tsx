@@ -46,7 +46,7 @@ export function RoomTypePage() {
     return (
       <div className="mx-auto max-w-6xl px-6 py-20">
         <h1 className="text-3xl font-semibold">We couldn't find that room.</h1>
-        <Link to="/" className="mt-4 inline-block underline">
+        <Link to="/aurora" className="mt-4 inline-block underline">
           See all rooms
         </Link>
       </div>
